@@ -117,7 +117,7 @@ export default async function TokensPage() {
             <CardTitle>Új token</CardTitle>
           </CardHeader>
           <CardContent>
-            <CreateTokenForm />
+            <CreateTokenForm activeTokenIds={tokens.filter(token => !token.revokedAt).map(token => token.id)} />
           </CardContent>
         </Card>
       </Narrow>

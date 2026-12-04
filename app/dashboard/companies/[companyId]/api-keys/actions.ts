@@ -9,21 +9,21 @@ import { apiKeySchema } from '@/lib/validation/hr';
 
 export async function createApiKeyAction(
   companyId: string,
-  _prev: ActionState<{ token: string }>,
+  _prev: ActionState<{ id: string; token: string }>,
   formData: FormData,
-): Promise<ActionState<{ token: string }>> {
+): Promise<ActionState<{ id: string; token: string }>> {
   const parsed = apiKeySchema.safeParse({ name: formData.get('name'), scopes: formData.getAll('scopes') });
   if (!parsed.success) return validationError(parsed.error, formData);
 
-  let token: string;
+  let created: { id: string; token: string };
   try {
     const ctx = await authorizeCompanyAction(companyId, 'apiKeys.manage');
-    token = (await createApiKey({ type: 'user', id: ctx.user.id }, companyId, parsed.data)).token;
+    created = await createApiKey({ type: 'user', id: ctx.user.id }, companyId, parsed.data);
   } catch (error) {
     return failure(error, formData);
   }
   refresh();
-  return success('Az API-kulcsot létrehoztuk.', { token });
+  return success('Az API-kulcsot létrehoztuk.', { id: created.id, token: created.token });
 }
 
 export async function revokeApiKeyAction(companyId: string, keyId: string): Promise<ActionState> {

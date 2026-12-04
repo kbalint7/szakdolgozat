@@ -70,7 +70,7 @@ export default async function RulesPage({ params }: PageProps<'/dashboard/compan
                       description: (
                         <>
                           <strong>{rule.product.name}</strong> ezután nem jár annak, akinek a munkaköre{' '}
-                          <strong>{rule.jobRole}</strong>.
+                          <strong>{rule.jobRole}</strong>.{' '}
                           {rule.assigned + rule.waiting === 0 &&
                             'Most senkinek sincs helye a szabály alapján, és senki sem vár.'}
                           {rule.assigned > 0 && <strong>{formatNumber(rule.assigned)} helyet visszaveszünk</strong>}

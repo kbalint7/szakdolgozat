@@ -32,7 +32,7 @@ export default async function PurchasePage({ params }: PageProps<'/dashboard/pur
       <PageHeader
         trail={[{ href: `/products/${plan.product.slug}`, label: plan.product.name }]}
         title="Vásárlás"
-        description="Válaszd ki, melyik cég nevére szóljon a licenc."
+        description="A licenc a kiválasztott cég nevére szól."
       />
       <SplitLayout
         className="max-xl:[&>aside]:order-first xl:[&>aside]:pt-0"

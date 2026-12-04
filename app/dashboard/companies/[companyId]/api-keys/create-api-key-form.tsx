@@ -23,11 +23,12 @@ import type { ActionState } from '@/lib/action-state';
 import { createApiKeyAction } from './actions';
 import { apiKeyScopes as scopes } from './scopes';
 
-const initialState: ActionState<{ token: string }> = { status: 'idle' };
+const initialState: ActionState<{ id: string; token: string }> = { status: 'idle' };
 
-export function CreateApiKeyForm({ companyId }: { companyId: string }) {
+export function CreateApiKeyForm({ companyId, activeKeyIds }: { companyId: string; activeKeyIds: string[] }) {
   const [state, formAction] = useActionState(createApiKeyAction.bind(null, companyId), initialState);
   const errors = state.fieldErrors ?? {};
+  const created = state.status === 'success' && state.data && activeKeyIds.includes(state.data.id) ? state.data : null;
 
   return (
     <div className="flex flex-col gap-4">
@@ -66,10 +67,10 @@ export function CreateApiKeyForm({ companyId }: { companyId: string }) {
           </div>
         </FieldGroup>
       </form>
-      {state.status === 'success' && state.data && (
+      {created && (
         <SecretReveal
           label="Új API-kulcs"
-          value={state.data.token}
+          value={created.token}
           note="Másold be a HR-rendszer beállításaiba. Később nem tudjuk újra megmutatni."
         />
       )}

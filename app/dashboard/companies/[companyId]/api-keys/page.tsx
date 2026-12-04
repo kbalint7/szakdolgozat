@@ -145,7 +145,10 @@ export default async function ApiKeysPage({ params }: PageProps<'/dashboard/comp
             <CardTitle>Új kulcs</CardTitle>
           </CardHeader>
           <CardContent>
-            <CreateApiKeyForm companyId={companyId} />
+            <CreateApiKeyForm
+              companyId={companyId}
+              activeKeyIds={keys.filter(key => !key.revokedAt).map(key => key.id)}
+            />
           </CardContent>
         </Card>
       </SplitLayout>

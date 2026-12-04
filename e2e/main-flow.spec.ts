@@ -69,3 +69,36 @@ test('KEY-1: an API key is shown once and can be revoked', async ({ page }) => {
   await page.getByRole('alertdialog').getByRole('button', { name: 'Visszavonás' }).click();
   await expect(row.getByText('Visszavonva')).toBeVisible();
 });
+
+test('RULE-1: the chosen software is kept after a validation error', async ({ page }) => {
+  const { companyUrl } = await ownerWithCompany(page, 'Szabály Kft.');
+  await page.goto(`${companyUrl}/rules`);
+  const software = page.getByLabel('Szoftver');
+  const chosen = (await software.locator('option').last().textContent())!;
+  expect(chosen).not.toBe(await software.locator('option').first().textContent());
+
+  await software.selectOption({ label: chosen });
+  await page.getByLabel('Munkakör').fill('könyvelő');
+  await page.getByRole('button', { name: 'Szabály létrehozása' }).click();
+  await expect(page.getByText('Csak kisbetű, számjegy, kötőjel és aláhúzás használható')).toBeVisible();
+  await expect(software.locator('option:checked')).toHaveText(chosen);
+
+  await page.getByLabel('Munkakör').fill('accountant');
+  await page.getByRole('button', { name: 'Szabály létrehozása' }).click();
+  await expect(page.getByRole('row', { name: /accountant/ }).getByRole('link', { name: chosen })).toBeVisible();
+});
+
+test('CHK-2: a client token is shown once and disappears when it is revoked', async ({ page }) => {
+  await ownerWithCompany(page, 'Token Kft.');
+  await page.goto('/dashboard/tokens');
+  await page.getByLabel('Név').fill('Munkahelyi laptop');
+  await page.getByRole('button', { name: 'Token létrehozása' }).click();
+  const secret = page.locator('code', { hasText: /^lm_ct_/ });
+  await expect(secret).toBeVisible();
+
+  const row = page.getByRole('row', { name: /Munkahelyi laptop/ });
+  await row.getByRole('button', { name: 'Visszavonás' }).click();
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Visszavonás' }).click();
+  await expect(row.getByText('Visszavonva').filter({ visible: true })).toBeVisible();
+  await expect(secret).toHaveCount(0);
+});

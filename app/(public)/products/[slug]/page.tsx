@@ -70,7 +70,7 @@ async function ProductDetail({ params }: { params: PageProps<'/products/[slug]'>
         title="Csomagok"
         description={
           product.plans.length > 0 &&
-          'Egyszer kell fizetni, és a licenckulcsot azonnal megkapod. Vásárolni a cég tulajdonosa vagy adminisztrátora tud.'
+          'Egyszer kell fizetni, és a licencet azonnal megkapod. Vásárolni a cég tulajdonosa vagy adminisztrátora tud.'
         }
       >
         {product.plans.length === 0 ? (
@@ -134,7 +134,7 @@ function ProductDetailSkeleton() {
       </p>
       <SkeletonSection
         title="Csomagok"
-        description="Egyszer kell fizetni, és a licenckulcsot azonnal megkapod. Vásárolni a cég tulajdonosa vagy adminisztrátora tud."
+        description="Egyszer kell fizetni, és a licencet azonnal megkapod. Vásárolni a cég tulajdonosa vagy adminisztrátora tud."
       >
         <ul className={planGrid}>
           {['Csapat', 'Részleg', 'Vállalat'].map(plan => (

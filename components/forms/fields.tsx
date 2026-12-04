@@ -1,6 +1,6 @@
 'use client';
 
-import { useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 
 import { Checkbox } from '@/components/ui/checkbox';
 import { Field, FieldContent, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field';
@@ -61,10 +61,23 @@ export function SelectField({
   const generatedId = useId();
   const inputId = id ?? `${name}-${generatedId}`;
   const invalid = Boolean(errors?.length);
+  const selectRef = useRef<HTMLSelectElement>(null);
+  const { value } = props;
+  useEffect(() => {
+    if (value === undefined || !selectRef.current) return;
+    for (const option of selectRef.current.options) option.defaultSelected = option.value === String(value);
+  }, [value, options]);
   return (
     <Field data-invalid={invalid || undefined}>
       <FieldLabel htmlFor={inputId}>{label}</FieldLabel>
-      <NativeSelect id={inputId} name={name} aria-invalid={invalid || undefined} className="w-full" {...props}>
+      <NativeSelect
+        id={inputId}
+        name={name}
+        aria-invalid={invalid || undefined}
+        className="w-full"
+        {...props}
+        ref={selectRef}
+      >
         {placeholder !== undefined && <NativeSelectOption value="">{placeholder}</NativeSelectOption>}
         {options.map(option => (
           <NativeSelectOption key={option.value} value={option.value}>

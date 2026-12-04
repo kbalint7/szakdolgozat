@@ -12,11 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 export default function Loading() {
   return (
     <SkeletonPage>
-      <SkeletonPageHeader
-        trail="‹ IDE Pro"
-        title="Vásárlás"
-        description="Válaszd ki, melyik cég nevére szóljon a licenc."
-      />
+      <SkeletonPageHeader trail="‹ IDE Pro" title="Vásárlás" description="A licenc a kiválasztott cég nevére szól." />
       <SplitLayout
         className="max-xl:[&>aside]:order-first xl:[&>aside]:pt-0"
         aside={

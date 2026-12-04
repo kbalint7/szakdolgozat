@@ -11,10 +11,12 @@ import type { ActionState } from '@/lib/action-state';
 
 import { createTokenAction } from './actions';
 
-const initialState: ActionState<{ token: string }> = { status: 'idle' };
+const initialState: ActionState<{ id: string; token: string }> = { status: 'idle' };
 
-export function CreateTokenForm() {
+export function CreateTokenForm({ activeTokenIds }: { activeTokenIds: string[] }) {
   const [state, formAction] = useActionState(createTokenAction, initialState);
+  const created =
+    state.status === 'success' && state.data && activeTokenIds.includes(state.data.id) ? state.data : null;
 
   return (
     <div className="flex flex-col gap-5">
@@ -34,7 +36,7 @@ export function CreateTokenForm() {
           </div>
         </FieldGroup>
       </form>
-      {state.status === 'success' && state.data && <SecretReveal label="Új klienstoken" value={state.data.token} />}
+      {created && <SecretReveal label="Új klienstoken" value={created.token} />}
     </div>
   );
 }

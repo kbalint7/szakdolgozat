@@ -12,20 +12,20 @@ const tokenSchema = z.object({
 });
 
 export async function createTokenAction(
-  _prev: ActionState<{ token: string }>,
+  _prev: ActionState<{ id: string; token: string }>,
   formData: FormData,
-): Promise<ActionState<{ token: string }>> {
+): Promise<ActionState<{ id: string; token: string }>> {
   const user = await requireUser();
   const parsed = tokenSchema.safeParse(Object.fromEntries(formData));
   if (!parsed.success) return validationError(parsed.error, formData);
-  let token: string;
+  let created: { id: string; token: string };
   try {
-    token = (await createClientToken(user.id, parsed.data.name)).token;
+    created = await createClientToken(user.id, parsed.data.name);
   } catch (error) {
     return failure(error, formData);
   }
   refresh();
-  return success('A tokent létrehoztuk.', { token });
+  return success('A tokent létrehoztuk.', { id: created.id, token: created.token });
 }
 
 export async function revokeTokenAction(tokenId: string): Promise<ActionState> {
