@@ -27,10 +27,12 @@ import { createCompany } from '@/lib/services/companies';
 import { ingestEvent, processEvent } from '@/lib/services/hr-events';
 import { acceptInvitation, regenerateInvitationLink } from '@/lib/services/invitations';
 import { purchasePlan } from '@/lib/services/orders';
+import { isProductionDatabase } from '@/lib/services/platform-admin';
 import { createRule } from '@/lib/services/rules';
 
 export const DEMO_PASSWORD = 'Demo1234';
 export const ADMIN_PASSWORD = 'Admin1234';
+const DEMO_ADMIN_EMAIL = 'admin@licenckezelo.test';
 
 const log = (message: string) => console.log(`[seed] ${message}`);
 
@@ -222,8 +224,14 @@ function readToolsEnv(): Record<string, string> {
 }
 
 async function main() {
+  if (await isProductionDatabase(DEMO_ADMIN_EMAIL)) {
+    throw new Error(
+      'This database was initialized for production (`pnpm admin:init`, or a platform admin other than ' +
+        `${DEMO_ADMIN_EMAIL} exists). The demo seed, with its public demo passwords, is only for demo databases.`,
+    );
+  }
   const admin = await ensureUser({
-    email: 'admin@licenckezelo.test',
+    email: DEMO_ADMIN_EMAIL,
     name: 'Platform Admin',
     password: ADMIN_PASSWORD,
     isPlatformAdmin: true,

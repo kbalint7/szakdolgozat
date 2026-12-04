@@ -20,6 +20,7 @@
     "db:gen": "drizzle-kit generate",
     "db:mig": "tsx db/migrate.ts",
     "db:seed": "tsx db/seed.ts",
+    "admin:init": "tsx db/init-admin.ts",
     "db:studio": "drizzle-kit studio",
     "hr-sim": "tsx tools/hr-sim/index.ts",
     "demo-client": "tsx tools/demo-client/index.ts",

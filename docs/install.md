@@ -10,7 +10,12 @@ helyi gépen futó Docker Compose-környezet (SPEC §13.4).
 | Docker Engine / Docker Desktop, Compose v2-vel | 24+ (tesztelve: 29.8.1, Compose 5.5.1) | a szolgáltatások futtatása |
 | Git | bármelyik | a tároló klónozása |
 | Node.js | 22+ (tesztelve: 24.21.0) | csak a helyi fejlesztéshez és a parancssoros eszközökhöz |
-| pnpm | 12 (`corepack enable` segítségével) | csak a helyi fejlesztéshez és a parancssoros eszközökhöz |
+| pnpm | 12.8.1 (`corepack enable` segítségével; tesztelve: 10.34.9, 11.29.0, 12.8.1) | csak a helyi fejlesztéshez és a parancssoros eszközökhöz |
+
+A pnpm verzióját a `package.json` `packageManager` mezője rögzíti (`pnpm@12.8.1`), ezt a Corepack és a
+`Dockerfile` is ezt használja. A `pnpm-workspace.yaml` `pmOnFail: ignore` beállítása miatt a pnpm 12 nem ír
+külön „boot” YAML-dokumentumot a `pnpm-lock.yaml` elejére, így a lockfile egyetlen YAML-dokumentum, amelyet a
+régebbi pnpm-verziók és más YAML-olvasók is hiba nélkül feldolgoznak. A verzió betartatása ezért a Corepack feladata.
 
 Szabad portok: `3000` (alkalmazás) és `5432` (PostgreSQL). Mindkettő módosítható a `.env` fájlban
 (`APP_PORT`, `POSTGRES_PORT`).
@@ -39,12 +44,37 @@ A `.env` fájlt a git figyelmen kívül hagyja. A `.env.example` csak helyőrző
 ```bash
 docker compose up -d --build                # db, app, worker
 docker compose exec app pnpm db:mig         # a Drizzle-migrációk futtatása
-docker compose exec app pnpm db:seed        # bemutató kezdeti adatok (idempotens: nyugodtan újrafuttatható)
 docker compose ps                           # az app állapota legyen healthy
+```
+
+Ezután válassz a két változat közül. A kettő nem keverhető: a bemutató adatok ismert jelszavai nem kerülhetnek
+éles adatbázisba (NFR-SEC-6, [ADR-012](adr/012-operator-initialized-platform-admin.md)).
+
+### 3.1 Bemutató telepítés
+
+```bash
+docker compose exec app pnpm db:seed        # bemutató adatok és fiókok (idempotens: nyugodtan újrafuttatható)
 ```
 
 Nyisd meg a <http://localhost:3000> címet, és jelentkezz be a [README](../README.md) fájlban felsorolt
 bemutatófiókok egyikével.
+
+### 3.2 Éles telepítés: az első platformadminisztrátor
+
+Seed nélkül az adatbázis üres, és nincs platformadminisztrátor. A nyilvános regisztráció ezt a jogot senkinek
+nem adja meg, az elsőként regisztráló fióknak sem.
+
+1. Nyisd meg az alkalmazást, és regisztráld a saját fiókodat a `/register` oldalon, a saját jelszavaddal.
+2. A szerveren jelöld ki ezt a fiókot platformadminisztrátornak:
+
+   ```bash
+   docker compose exec app pnpm admin:init --email te@ceged.hu
+   ```
+
+3. Frissítsd az oldalt: az oldalsávon megjelenik az *Adminfelület*.
+
+A parancs egyszer futtatható: ha már van platformadminisztrátor, vagy az inicializálás egyszer lefutott, nem
+változtat semmit, és ezt jelzi. Az inicializálás után a `pnpm db:seed` sem fut le ezen az adatbázison.
 
 Szolgáltatások:
 
@@ -143,6 +173,9 @@ A séma csak Drizzle-migrációkkal változik (NFR-OPS-2); a `db:mig` az új mig
 | a bejelentkezés „Túl sok próbálkozás” üzenetet ad | a Better Auth kéréskorlátozása (IP-címenként percenként 10 bejelentkezés); várj egy percet |
 | a HR-események `pending` állapotban maradnak | nem fut a worker: `docker compose ps worker` |
 | kilépés után is sikeres a licencellenőrzés | nézd meg az eseményt a *HR-események* oldalon; a `failed` eseményeknél látszik a hiba, és a feldolgozás újraindítható |
+| `admin:init`: „Az inicializálás le van zárva” | már van platformadminisztrátor (bemutató adatbázisban a seed demó adminja), vagy a parancs egyszer már lefutott; további platformadminisztrátort az adatbázisban lehet kijelölni (`update users set is_platform_admin = true where email = '…'`) |
+| `db:seed`: „This database was initialized for production” | az adatbázist a `pnpm admin:init` inicializálta: a bemutató adatokhoz használj külön adatbázist (pl. `docker compose down -v` egy bemutató gépen) |
+| `pnpm install` a lockfile-ra panaszkodik, vagy `packages field missing or empty` | régi pnpm fut (a 9-es verzió a `pnpm-workspace.yaml` miatt nem támogatott): `corepack enable`, majd `pnpm --version` → 12.8.1 |
 | `TEST_DATABASE_URL is not set` a teszteknél | add hozzá a `.env` fájlhoz (lásd `.env.example`); az adatbázist a `docker/postgres/10-create-test-db.sql` csak egy új kötet **első** indulásakor hozza létre – régebbi kötetnél hozd létre kézzel: `docker compose exec db createdb -U licenckezelo licenckezelo_test` |
 
 ## 11. Teljes eltávolítás

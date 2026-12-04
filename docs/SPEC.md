@@ -64,7 +64,7 @@ A fejlesztési munka és a dolgozat súlypontja a következő négy terület:
 | **Felhasználó** | Regisztrált fiókkal rendelkezik. | Munkamenet (e-mail-cím + jelszó) |
 | **Cégtulajdonos / adminisztrátor / tag** | Olyan felhasználó, akinek egy cégben *kezelési szerepköre* van. | Munkamenet |
 | **Munkavállaló** | A cég HR-rendszerében nyilvántartott személy. Felhasználói fiókhoz kapcsolódhat, de ez nem kötelező. | — (csak adat) |
-| **Platformadminisztrátor** | A platformot üzemeltető szoftvergyártó. | Munkamenet + `users.is_platform_admin` |
+| **Platformadminisztrátor** | A platformot üzemeltető szoftvergyártó. | Munkamenet + `users.is_platform_admin`; az elsőt az üzemeltető jelöli ki egyszeri paranccsal (NFR-SEC-6, ADR-012) |
 | **HR-rendszer** | A cég külső HR-rendszere (itt: a HR-szimulátor). | Céges API-kulcs |
 | **Kliensalkalmazás** | A gyártó szoftvere, amely az ügyfélnél fut (itt: a demó kliens). | A felhasználó személyes klienstokenje |
 
@@ -466,6 +466,7 @@ A felhasználói felület Next.js server actionöket és server componenteket ha
 | NFR-SEC-3 | Minden külső bemenetet a rendszer határán zod validál; érvénytelen bemenet semmit nem változtat meg. | S15, a sémák egységtesztjei |
 | NFR-SEC-4 | A repositoryban nincsenek valódi titkok. A `.env.example` csak mintaértékeket tartalmaz, a kezdeti adatok (seed) felhasználói dokumentált demójelszavakat használnak. | Átnézés, `git grep` |
 | NFR-SEC-5 | A jelszavakat a Better Auth hash-eli, a hitelesítési végpontokat kérésszám-korlátozás védi (a Better Auth beépített funkciója). | A konfiguráció átnézése |
+| NFR-SEC-6 | A platformadminisztrátori jogot a nyilvános regisztráció soha nem adja meg, az elsőként regisztráló fióknak sem. Az első platformadminisztrátort az üzemeltető jelöli ki egy csak a szerveren futtatható, egyszeri paranccsal (`pnpm admin:init`), amely ezután véglegesen lezárul. A bemutató adatok (seed) és jelszavaik nem tölthetők be így inicializált adatbázisba. | Integrációs tesztek (regisztráció, egyszeri futás, párhuzamos futás ×20, seed-tiltás), a teljes folyamat próbája üres adatbázison |
 | NFR-REL-1 | Nincs túlfoglalás: a BR-04 az S4 100 ismétlése során is teljesül. | S4 |
 | NFR-REL-2 | Az eseményfeldolgozás atomi: egy injektált hiba nem hagy maga után részleges állapotot, az újrapróbálás pedig ugyanahhoz a végállapothoz vezet, mint a megszakítás nélküli futás. | S11 |
 | NFR-REL-3 | Az egyeztetés idempotens, és az eredménye megegyezik a lépésenként karbantartott állapottal. | Integrációs teszt |
@@ -482,7 +483,7 @@ A felhasználói felület Next.js server actionöket és server componenteket ha
 
 ## 9. Adatmodell (PostgreSQL, Drizzle)
 
-A felhasználókat és a munkameneteket a Better Auth `users`, `sessions`, `accounts` és `verifications` táblái tárolják. A `users` tábla egy további oszloppal bővül (`is_platform_admin boolean default false`), amelyet a seed szkript állít be.
+A felhasználókat és a munkameneteket a Better Auth `users`, `sessions`, `accounts` és `verifications` táblái tárolják. A `users` tábla egy további oszloppal bővül (`is_platform_admin boolean default false`). Éles telepítésnél az egyszeri `pnpm admin:init` parancs állítja be (NFR-SEC-6), bemutató adatbázisnál a seed szkript.
 
 | Tábla | Fő oszlopok | Megszorítások és megjegyzések |
 |---|---|---|
@@ -506,8 +507,8 @@ A felhasználókat és a munkameneteket a Better Auth `users`, `sessions`, `acco
 
 **Okkódok** (`end_reason`, `audit_log.reason`): `EMPLOYEE_TERMINATED`, `ROLE_NO_LONGER_ELIGIBLE`, `RULE_REMOVED`, `CAPACITY_REDUCED`, `LICENSE_EXPIRED`, `COMPANY_DELETED`. Hely kiosztásakor: `RULE_MATCHED`, `SEAT_FREED`, `CAPACITY_ADDED`.
 
-**Kezdeti adatok (seed)** (`pnpm db:seed`, idempotens):
-- egy platformadminisztrátor;
+**Kezdeti adatok (seed)** (`pnpm db:seed`, idempotens, csak bemutató adatbázishoz: a dokumentált demójelszavak miatt a szkript nem fut le olyan adatbázison, amelyet a `pnpm admin:init` inicializált):
+- egy platformadminisztrátor (`admin@licenckezelo.test`);
 - 2 termék, termékenként 2–3 csomaggal;
 - a *Példa Kft.* egy tulajdonossal, egy adminisztrátorral és 25 kitalált munkavállalóval, `developer`, `designer` és `accountant` munkakörben;
 - a `developer → ide-pro` szabály és egy 20 helyes licenc;
@@ -684,6 +685,7 @@ docker-compose.yml, Dockerfile, .env.example
 | 009 | (cég, termék) páronként összesített keret | Adott licenchez kötött helyek |
 | 010 | Személyes klienstokenek a kliensalkalmazáshoz | OAuth device flow; helyenkénti aktiválókulcsok |
 | 011 | A hely a munkavállalóé; a használatához összekapcsolt tagság kell | Kiosztás csak összekapcsolt fiókkal rendelkező munkavállalóknak |
+| 012 | Az első platformadminisztrátort az üzemeltető jelöli ki egyszeri, lezáruló paranccsal | Az elsőként regisztráló fiók automatikusan platformadmin; telepítéskor megadott környezeti változó |
 
 ### 13.4 Telepítés
 
@@ -693,7 +695,12 @@ A rendszer helyi Docker Compose stackben fut ([Q3](#14-döntések)). Szolgáltat
 cp .env.example .env
 docker compose up -d --build
 docker compose exec app pnpm db:mig
+
+# bemutató telepítés: demó adatok és fiókok
 docker compose exec app pnpm db:seed
+
+# éles telepítés: seed nélkül; a saját fiók regisztrálása a /register oldalon, majd
+docker compose exec app pnpm admin:init --email <a regisztrált cím>
 ```
 
 A README a `docs/install.md` útmutatóra hivatkozik, amely leírja az előfeltételeket (Docker; helyi fejlesztéshez Node 22 és pnpm), a konfigurációt, a naplókat, a hibaelhárítást, valamint az adatbázis mentését és visszaállítását (`pg_dump`/`pg_restore`). Az útmutató helyességét tiszta gépen elvégzett, dokumentált telepítés igazolja.
