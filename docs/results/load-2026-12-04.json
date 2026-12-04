@@ -1,0 +1,11 @@
+{
+  "clients": 20,
+  "durationS": 15,
+  "requests": 5738,
+  "errors": 0,
+  "throughputRps": 381.6,
+  "p50Ms": 46,
+  "p95Ms": 93,
+  "maxMs": 200,
+  "measuredAt": "2026-12-04T19:26:43.471Z"
+}

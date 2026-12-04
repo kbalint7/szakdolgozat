@@ -15,7 +15,7 @@ A tesztek helye: `unit/…` = `tests/unit`, `int/…` = `tests/integration`, `e2
 |---|---|---|---|---|
 | AUTH-1 regisztráció, jelszószabályok | UC-01 | `lib/validation/auth.ts`, `lib/auth/auth.ts` (before hook), `components/auth/register-form.tsx` | e2e/auth.spec.ts | ✅ |
 | AUTH-2 be- és kijelentkezés, általános hibaüzenet | UC-01 | `components/auth/login-form.tsx`, `components/auth/auth-card.tsx`, `components/user-menu.tsx` (az oldalsáv alján, `components/shell/sidebar.tsx`) | e2e/auth.spec.ts | ✅ |
-| AUTH-3 védett útvonalak | — | `proxy.ts`, `lib/auth/session.ts` (`requireUser`) | e2e/auth.spec.ts | ✅ |
+| AUTH-3 védett útvonalak | — | `proxy.ts` (munkamenet; cégtagság, platformadmin-jog és az erőforrás létezése a renderelés előtt), `lib/auth/session.ts` (`requireUser`, `requirePlatformAdmin`) | e2e/auth.spec.ts | ✅ |
 | AUTH-4 profil, fiók törlése | — | `app/dashboard/profile`, `lib/services/companies.ts` (`deleteAccount`) | int/accounts-admin.test.ts | ✅ |
 | AUTH-5 e-mail-cím megerősítése | — | — | — | ⬜ opcionális |
 | CAT-1 katalógus | — | `app/(public)/products/page.tsx`, `lib/data/catalog.ts`, `lib/services/catalog.ts` | e2e/main-flow, e2e/responsive | ✅ |
@@ -24,7 +24,7 @@ A tesztek helye: `unit/…` = `tests/unit`, `int/…` = `tests/integration`, `e2
 | ORD-1 szimulált vásárlás, a kulcs csak egyszer jelenik meg | UC-04 | `lib/services/orders.ts` (`purchasePlan`), `app/dashboard/purchase` | int/orders-invitations, e2e/main-flow | ✅ |
 | ORD-2 kulcsaktiválás | UC-05 | `orders.ts` (`activateLicenseKey`), `licenses/activate-key-form.tsx` | int/orders-invitations | ✅ |
 | ORD-3 vásárlás és aktiválás egy lépésben | UC-04 | `purchasePlan(…, { activate })` | e2e/main-flow.spec.ts | ✅ |
-| ORD-4 rendelések és licencek | — | `companies/[companyId]/licenses/page.tsx`, `listCompanyLicenses` | e2e/main-flow (a keret sora), kézi | ✅ |
+| ORD-4 rendelések és licencek | — | `companies/[companyId]/licenses/(list)/page.tsx`, `listCompanyLicenses` | e2e/main-flow (a keret sora), kézi | ✅ |
 | ORD-5 automatikus lejárat | — | `pools.ts` (`expireLicenses`), `worker/index.ts`, BR-11 d a `lib/domain/license-check.ts` fájlban | int/scenarios S9 | ✅ |
 | COMP-1 cég létrehozása | UC-02 | `companies.ts` (`createCompany`) | e2e/main-flow | ✅ |
 | COMP-2 saját cégek | — | `listMyCompanies`, `app/dashboard/(home)/page.tsx`, `app/dashboard/dashboard-nav.tsx` (cégfa), `components/page-header.tsx` (morzsamenü a felettes oldalakhoz) | e2e/responsive (vezérlőpult) | ✅ |
@@ -38,7 +38,7 @@ A tesztek helye: `unit/…` = `tests/unit`, `int/…` = `tests/integration`, `e2
 | EMP-2 feldolgozás | UC-07–09 | `hr-events.ts` (`processEvent`) | int/scenarios S1–S11 | ✅ |
 | EMP-3 beérkezett események (inbox) | UC-12 | `companies/[companyId]/events/page.tsx` (keresés; állapotfülek, amelyek összege kiadja a teljes darabszámot; külön szűrő az ismételt eseményekre; 25 sor és „Továbbiak betöltése”), `listHrEvents`, `countHrEventsByStatus` | kézi | ☑ |
 | EMP-4 e-mail-címmel érkező belépés meghívót küld | UC-03 | `invitations.ts` (`onEmployeeHired`) | int/orders-invitations | ✅ |
-| EMP-5 munkavállalók listája | — | `employees/page.tsx` (keresés és állapotfülek a `components/filter-bar.tsx` komponensben), `lib/services/employees.ts` (`listEmployees`, `countEmployeesByStatus`) | e2e/main-flow | ✅ |
+| EMP-5 munkavállalók listája | — | `employees/(list)/page.tsx` (keresés és állapotfülek a `components/filter-bar.tsx` komponensben), `lib/services/employees.ts` (`listEmployees`, `countEmployeesByStatus`) | e2e/main-flow | ✅ |
 | EMP-6 idővonal | UC-11 | `employees/[employeeId]/timeline.tsx` (döntésenként színes jelölők), `getEmployeeTimeline` | e2e/main-flow | ✅ |
 | EMP-7 újrapróbálás | UC-12 | `lib/domain/hr-events.ts` (`nextAttemptAt`), `processDueEvents`, `retryEvent` | unit/hr-events, int/scenarios S11 | ✅ |
 | EMP-8 kézzel rögzített események | — | `employees/manual-event-dialog.tsx`, `employees/actions.ts` | unit/validation-hr, e2e/main-flow | ✅ |
@@ -48,12 +48,12 @@ A tesztek helye: `unit/…` = `tests/unit`, `int/…` = `tests/integration`, `e2
 | RULE-3 szabályok a hatásukkal együtt | — | `listRulesWithImpact` | kézi | ☑ |
 | RULE-4 személyre szóló hozzáférés | — | — | — | ⬜ opcionális |
 | SEAT-1 helykiosztás | UC-07–09 | `lib/domain/allocation.ts`, `lib/services/pools.ts` | unit/allocation (tulajdonságalapú tesztekkel együtt), int/scenarios | ✅ |
-| SEAT-2 a keretek áttekintése | — | `lib/services/pool-queries.ts`, `licenses/page.tsx`, `components/seat-map.tsx` (`SeatMeter`: a keret egyetlen, közös ábrája, a vezérlőpulton és a cég áttekintő oldalán is ez jelenik meg) | e2e/main-flow | ✅ |
+| SEAT-2 a keretek áttekintése | — | `lib/services/pool-queries.ts`, `licenses/(list)/page.tsx`, `components/seat-map.tsx` (`SeatMeter`: a keret egyetlen, közös ábrája, a vezérlőpulton és a cég áttekintő oldalán is ez jelenik meg) | e2e/main-flow | ✅ |
 | SEAT-3 várólista | — | `licenses/[productId]/page.tsx`, `waitlistPositions` | unit/allocation, kézi | ☑ |
 | SEAT-4 egyeztetés (helyek újraszámolása) | UC-12 | `reconcileCompany`, worker, „Helyek újraszámolása” gomb a *Licencek és helyek* oldalon | int/reconcile | ✅ |
 | SEAT-5 párhuzamosság | — | a keret sorzára, a cég sorának megosztott zárja (ADR-003) | int/concurrency S4 ×100 | ✅ |
 | CHK-1 ellenőrző végpont | UC-10 | `app/api/v1/license/check/route.ts`, `lib/domain/license-check.ts`, `lib/services/license-check.ts` | unit/license-check, int/scenarios | ✅ |
-| CHK-2 klienstokenek | UC-13 | `lib/services/client-tokens.ts`, `app/dashboard/tokens` | int (fixture), kézi | ✅ |
+| CHK-2 klienstokenek | UC-13 | `lib/services/client-tokens.ts`, `app/dashboard/tokens` | int (fixture), e2e/main-flow | ✅ |
 | CHK-3 szoftvereim | — | `getMySoftware`, `app/dashboard/software` | kézi | ☑ |
 | CHK-4 legutóbbi ellenőrzések | — | `listRecentChecks`, `countChecksByResult`, `companies/[companyId]/checks` (keresés és eredményfülek) | kézi | ☑ |
 | KEY-1 API-kulcsok | UC-13 | `lib/services/api-keys.ts`, `api-keys/page.tsx` | int/isolation, e2e/main-flow | ✅ |
@@ -89,7 +89,7 @@ A tesztek helye: `unit/…` = `tests/unit`, `int/…` = `tests/integration`, `e2
 | BR-12 soha nincs gyorsítótárazva | `Cache-Control: no-store`, nincs `use cache` az ellenőrzés útvonalán | kódátnézés, késleltetésmérés |
 | BR-13 egyetlen tulajdonos | részleges egyedi index, `leaveCompany`, `transferOwnership`, `deleteAccount` | int/accounts-admin |
 | BR-14 a kulcs csak egyszer használható | `redeemKey` (`FOR UPDATE`, állapot) | int/orders-invitations |
-| BR-15 bérlők elkülönítése | `getCompanyContext`, `authorizeCompanyAction`, cégre szűkített lekérdezések | int/isolation |
+| BR-15 bérlők elkülönítése | `proxy.ts` (tagság a renderelés előtt, valódi `404`), `getCompanyContext`, `authorizeCompanyAction`, cégre szűkített lekérdezések | int/isolation, e2e/auth.spec.ts (BR-15) |
 | BR-16 újbóli belépés | új sor `ENQUEUE` esetén | int BR-16 |
 | BR-17 szabályváltozások | `createRule` (eligibleSince = a szabály létrehozásának ideje), `deleteRule` (`RULE_REMOVED`) | int S8, e2e/main-flow |
 | BR-18 tagság megszüntetése | FK `ON DELETE SET NULL`, az ellenőrzés `NOT_MEMBER`/`NOT_LINKED` választ ad | int BR-18 |
@@ -104,14 +104,15 @@ A tesztek helye: `unit/…` = `tests/unit`, `int/…` = `tests/integration`, `e2
 | NFR-SEC-3 zod-validálás minden rendszerhatáron | `lib/validation/*`, `lib/domain/hr-events.ts`, API-útvonalak | unit/hr-events (az S15 sémaesetei) | ✅ |
 | NFR-SEC-4 nincs titok a tárolóban | `.env.example`, a git által figyelmen kívül hagyott `.env*` és `tools/.env.local` | kódátnézés (`git grep`) | ☑ |
 | NFR-SEC-5 jelszóhash-elés és kéréskorlátozás a Better Authtal | `lib/auth/auth.ts` (`rateLimit`) | a konfiguráció átnézése | ☑ |
+| NFR-SEC-6 az első platformadmin csak üzemeltetői, egyszeri inicializálással; a bemutató adatok elkülönítve | `lib/services/platform-admin.ts` (`initializePlatformAdmin`, `isProductionDatabase`), `db/init-admin.ts` (`pnpm admin:init`), `lib/auth/auth.ts` (`isPlatformAdmin`: `input: false`), `db/seed.ts` (seed-tiltás), ADR-012 | int/platform-admin.test.ts; a teljes folyamat próbája üres adatbázison (tesztjelentés) | ✅ |
 | NFR-REL-1 nincs túlosztás, ×100 | ADR-003 | int/concurrency | ✅ |
 | NFR-REL-2 atomi feldolgozás | egyetlen tranzakció + külön tranzakció a hiba rögzítésére | int S11 | ✅ |
 | NFR-REL-3 az egyeztetés idempotens, és ugyanazt adja, mint a növekményes feldolgozás | `reconcileCompany` | int/reconcile (tulajdonságalapú) | ✅ |
 | NFR-PERF-1 visszavonás p95 ≤ 2 s | ADR-004, ADR-008 | `pnpm latency` (tesztjelentés) | ☑ |
 | NFR-PERF-2 ellenőrzés p95 ≤ 200 ms 20 kliens mellett | indexelt lekérdezések, gyorsítótár nélkül | `pnpm load-test` (tesztjelentés) | ☑ |
 | NFR-UX-1 magyar felület, angol API | `lib/i18n/*`, `z.config(hu)`, `englishErrors` az API-khoz; a felület szövegei fogalmanként egyetlen szót és egységes hangnemet használnak (MI-napló: a felület újratervezése) | a felület összes szövegének átnézése (MI-napló: a felület újratervezése); e2e (magyar szövegek) | ✅ |
-| NFR-UX-2 betöltési, üres, sikeres és hibaállapotok, megerősítések | minden oldal mellett egy `loading.tsx` (az az oldal, amely alatt további útvonalak vannak, route groupban áll, így a betöltési állapota sosem jelenik meg egy másik oldal helyett), valamint a nyilvános oldalak beágyazott `Suspense`-tartalékai, mindegyik az oldal saját elrendezési komponenseiből és a `components/page-skeleton.tsx` blokkjaiból felépítve; a szerepkörtől függő oldal a szerepkör alapján választja ki a vázát (cég áttekintő oldala: az oldalon belül, a cím alatt; cégbeállítások: az oldalsáv által jelzett szerepkör alapján, `components/shell/viewer-role.tsx`); `components/empty-state.tsx` és `EmptyRow` a `components/table-card.tsx` fájlban; `error.tsx` (`components/error-state.tsx`) és a zsákutca-képernyők a `components/message-screen.tsx` fájlban; az `ActionButton` / `RowAction` megerősítést kér; állapotszínek a `components/status-badge.tsx` fájlban | átnézés; minden betöltési állapot blokkonkénti összevetése a betöltött oldallal 1440 és 390 px szélességen; e2e (megerősítő párbeszédablakok); képernyőképek a dolgozat 5. fejezetében | ☑ |
+| NFR-UX-2 betöltési, üres, sikeres és hibaállapotok, megerősítések | minden oldal mellett egy `loading.tsx` (az az oldal, amely alatt további útvonalak vannak, route groupban áll, így a betöltési állapota sosem jelenik meg egy másik oldal helyett), valamint a nyilvános oldalak beágyazott `Suspense`-tartalékai, mindegyik az oldal saját elrendezési komponenseiből és a `components/page-skeleton.tsx` blokkjaiból felépítve; a szerepkörtől függő oldal a szerepkör alapján választja ki a vázát (cég áttekintő oldala: az oldalon belül, a cím alatt; cégbeállítások: az oldalsáv által jelzett szerepkör alapján, `components/shell/viewer-role.tsx`); `components/empty-state.tsx` és `EmptyRow` a `components/table-card.tsx` fájlban; `error.tsx` (`components/error-state.tsx`) és a zsákutca-képernyők a `components/message-screen.tsx` fájlban; az `ActionButton` / `RowAction` megerősítést kér; állapotszínek a `components/status-badge.tsx` fájlban | átnézés; minden betöltési állapot blokkonkénti összevetése a betöltött oldallal 1440 és 390 px szélességen; e2e (megerősítő párbeszédablakok); képernyőképek a dolgozatban | ☑ |
 | NFR-UX-3 375 px | `components/shell/app-shell.tsx` (oldalsáv `md` mérettől, fejlécsáv nélkül), `components/shell/mobile-nav.tsx` (kihúzható panel, alján a fiókkal), `components/site-menu.tsx` (nyilvános menü); keskeny képernyőn a táblázatok megtartják a megnevező cellájukat egy második sorral kiegészítve (`components/meta-line.tsx`), a másodlagos oszlopokat pedig elrejtik; `md`/`lg` mérettől felfelé rögzített az elrendezésük, így egyetlen oszlop sem mozdul el, amikor a sorok változnak, és csak végső esetben görgethetők a `data-slot=table-container` elemen belül | e2e/responsive.spec.ts | ✅ |
-| NFR-OPS-1 a klónozástól a futó alkalmazásig | `docs/install.md`, `Dockerfile`, `docker-compose.yml` | Compose-futtatás a fejlesztői gépen; tiszta gépes próbatelepítés: még nem készült el | ☑ |
+| NFR-OPS-1 a klónozástól a futó alkalmazásig | `docs/install.md`, `Dockerfile`, `docker-compose.yml` | Compose-futtatás a fejlesztői gépen; tiszta környezetű `docker build --no-cache` friss másolatból, frozen lockfile-lal (tesztjelentés) | ☑ |
 | NFR-OPS-2 migrációk, idempotens kezdeti adatok (seed) | `drizzle/`, `db/migrate.ts`, `db/seed.ts` | a seed újrafuttatása, az E2E-tesztek előkészítése | ✅ |
 | NFR-OPS-3 JSON-naplók | `lib/logger.ts` | kódátnézés | ☑ |

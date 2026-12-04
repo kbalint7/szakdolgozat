@@ -18,13 +18,19 @@ cd szakdolgozat
 cp .env.example .env
 docker compose up -d --build
 docker compose exec app pnpm db:mig
-docker compose exec app pnpm db:seed
+docker compose exec app pnpm db:seed    # bemutató adatok és fiókok (lásd lent)
 ```
 
 Az alkalmazás ezután a <http://localhost:3000> címen érhető el. Az első indítás a build miatt néhány percig tart.
 
 A `.env` alapértékeivel az alkalmazás helyben rögtön működik. Ha nem csak kipróbálásra használod, a
 `BETTER_AUTH_SECRET` értékét cseréld le egy véletlen szövegre (például `openssl rand -base64 32`).
+
+**Éles telepítés:** a `db:seed` helyett regisztráld a saját fiókodat a `/register` oldalon, majd a szerveren
+jelöld ki az első platformadminisztrátort: `docker compose exec app pnpm admin:init --email <cím>`. A parancs
+egyszer futtatható, a nyilvános regisztráció pedig senkinek nem ad platformadmin jogot (részletek:
+[docs/install.md](docs/install.md#32-éles-telepítés-az-első-platformadminisztrátor),
+[ADR-012](docs/adr/012-operator-initialized-platform-admin.md)).
 
 Leállítás:
 
@@ -36,7 +42,8 @@ docker compose down -v   # az adatbázis is törlődik
 ## Demó fiókok
 
 A `db:seed` parancs bemutató adatokat hoz létre: két terméket csomagokkal, két céget, munkavállalókat, szabályokat és
-licenceket.
+licenceket. A jelszavak nyilvánosak, ezért a parancs nem fut le olyan adatbázison, amelyet az `admin:init`
+éles használatra inicializált.
 
 | E-mail | Jelszó | Szerep |
 | --- | --- | --- |
@@ -91,7 +98,7 @@ Az S11 forgatókönyvhöz (hiba feldolgozás közben) a szerveren `HR_FAULT_INJE
 
 ## Fejlesztés
 
-Helyi fejlesztéshez Node.js 22 vagy újabb és pnpm kell (`corepack enable`). Az adatbázis ilyenkor is Dockerben fut:
+Helyi fejlesztéshez Node.js 22 vagy újabb és pnpm 12.8.1 kell (`corepack enable`). Az adatbázis ilyenkor is Dockerben fut:
 
 ```bash
 cp .env.example .env
@@ -128,7 +135,7 @@ lib/auth/, lib/api/  munkamenetek és céges jogosultság; API-kulcsok, kliensto
 worker/              háttérfolyamat
 tools/               HR-szimulátor, demó kliens, késleltetés- és terhelésmérés
 tests/unit, tests/integration, e2e/
-docs/                specifikáció, telepítés, döntési rekordok, megfeleltetés, tesztjegyzőkönyv, MI-napló
+docs/                specifikáció, telepítés, döntési rekordok, megfeleltetés, tesztjegyzőkönyv, MI-napló, UAT
 ```
 
 ## Dokumentáció
@@ -139,9 +146,12 @@ docs/                specifikáció, telepítés, döntési rekordok, megfelelte
 - [`docs/traceability.md`](docs/traceability.md): követelmény → megvalósítás → teszt
 - [`docs/test-report.md`](docs/test-report.md): tesztfuttatás, forgatókönyvek, mérések, nyitott hibák
 - [`docs/ai-log.md`](docs/ai-log.md): a mesterséges intelligenciával végzett munka naplója
+- [`docs/uat.md`](docs/uat.md): felhasználói kipróbálás: a saját fejlesztői ellenőrzés célfeladatai és jegyzőkönyve
+- [`.claude/skills/traceability-check/`](.claude/skills/traceability-check/SKILL.md): skill a követelmény–kód–teszt
+  nyomonkövetés ellenőrzéséhez (`node .claude/skills/traceability-check/scripts/check-traceability.mjs`)
 
 ## Állapot
 
 A specifikáció kötelező és ajánlott követelményei megvalósultak; a nem megvalósított opcionális részeket és
 a nyitott hibákat a [tesztjegyzőkönyv](docs/test-report.md#nyitott-hibák-és-korlátok) sorolja fel. Az utolsó
-futtatáson (2026. november 13.) mind a 77 egységteszt, 41 integrációs teszt és 8 E2E teszt sikeres volt.
+futtatáson (2026. december 4., v0.9.1) mind a 77 egységteszt, 46 integrációs teszt és 12 E2E teszt sikeres volt.
