@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 
-import { login, PASSWORD, register, uniqueEmail } from './helpers';
+import { login, ownerWithCompany, PASSWORD, register, uniqueEmail } from './helpers';
 
 test.describe('AUTH-1 … AUTH-3', () => {
   test('protected routes redirect to the login page', async ({ page }) => {
@@ -42,4 +42,42 @@ test.describe('AUTH-1 … AUTH-3', () => {
     await login(page, 'nincs.ilyen@e2e.test', 'RosszJelszo1');
     await expect(page.getByText('Hibás e-mail-cím vagy jelszó.')).toBeVisible();
   });
+});
+
+test("BR-15: another company's pages and the admin area answer with HTTP 404", async ({ page }) => {
+  const a = await ownerWithCompany(page, 'A Kft.');
+  await page.context().clearCookies();
+  const b = await ownerWithCompany(page, 'B Kft.');
+
+  const own = await page.goto(`${b.companyUrl}/rules`);
+  expect(own?.status()).toBe(200);
+
+  for (const path of [a.companyUrl, `${a.companyUrl}/employees`, '/dashboard/companies/not-a-uuid', '/admin']) {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+    await expect(page.getByRole('heading', { name: 'Az oldal nem található' })).toBeVisible();
+  }
+});
+
+test('unknown products, plans, employees and pools answer with HTTP 404', async ({ page }) => {
+  const unknown = '00000000-0000-4000-8000-000000000000';
+  const expectNotFound = async (path: string) => {
+    const response = await page.goto(path);
+    expect(response?.status(), path).toBe(404);
+    await expect(page.getByRole('heading', { name: 'Az oldal nem található' })).toBeVisible();
+  };
+
+  expect((await page.goto('/products/ide-pro'))?.status()).toBe(200);
+  await expectNotFound('/products/nincs-ilyen');
+
+  const { companyUrl } = await ownerWithCompany(page, 'Nincs Ilyen Kft.');
+  await expectNotFound(`/dashboard/purchase/${unknown}`);
+  await expectNotFound(`${companyUrl}/employees/${unknown}`);
+  await expectNotFound(`${companyUrl}/licenses/${unknown}`);
+
+  await page.context().clearCookies();
+  await login(page, 'admin@licenckezelo.test', 'Admin1234');
+  await expect(page).not.toHaveURL(/\/login/);
+  expect((await page.goto('/admin/products/new'))?.status()).toBe(200);
+  await expectNotFound(`/admin/products/${unknown}`);
 });
