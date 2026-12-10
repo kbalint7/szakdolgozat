@@ -95,6 +95,8 @@ ugyanazon a laptopon futott, ezért a számok valódi hálózati késleltetést 
 
 ## Nyitott hibák és korlátok
 
+A rendszer ismert korlátai a következők.
+
 | # | Leírás | Hatás | Lehetséges megoldás |
 |---|---|---|---|
 | 1 | A meghívókat a rendszer nem küldi el e-mailben (COMP-4 „A”), a linket a meghívó látja. | Kézi lépés az adminisztrátornak. | levelezés (pl. Mailpit) |
@@ -102,7 +104,6 @@ ugyanazon a laptopon futott, ezért a számok valódi hálózati késleltetést 
 | 3 | Ugyanannak a munkavállalónak két eseménye azonos `occurredAt` értékkel: a második elavult lesz. | A HR-rendszernek munkavállalónként szigorúan növekvő időpontokat kell küldenie. | dokumentálva (ADR-005) |
 | 4 | Az érvénytelen tokennel (401) érkező ellenőrzések nem kerülnek a `license_checks` táblába. | A statisztika csak a hitelesített ellenőrzéseket számolja. | – |
 | 5 | A Better Auth kéréskorlátja és a katalógus gyorsítótára a folyamat memóriájában van. | Egy példánynál nem gond. | közös tároló több példány esetén |
-| 6 | `next dev` alatt néhány ellenőrzés kb. 1,3 s; az éles buildben ez nem jelentkezik. | Csak fejlesztés közben. | – |
 
 ### Lezárt hibák
 

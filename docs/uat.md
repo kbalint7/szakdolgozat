@@ -1,8 +1,7 @@
 # Felhasználói kipróbálás (UAT) – saját fejlesztői ellenőrzés
 
 Az ellenőrzés azt vizsgálja, hogy a fő munkafolyamatok a felületen végigvihetők-e, és a felület szövegei elég
-világosak-e hozzájuk. Ezért nem kattintásról kattintásra szóló forgatókönyvet követtem, hanem életszerű
-célfeladatokat oldottam meg mindkét szerepkörben.
+világosak-e hozzájuk. Ehhez mindkét szerepkörben célfeladatokat oldottam meg, csak a felületen keresztül.
 
 > **Korlátozott próba: saját fejlesztői ellenőrzés, nem külső felhasználói elfogadás.** A célfeladatokat magam
 > végeztem el, külső résztvevő nem vett részt benne.
@@ -11,7 +10,7 @@ célfeladatokat oldottam meg mindkét szerepkörben.
 
 | | |
 |---|---|
-| Verzió | `3767d3f` (v0.9.1) |
+| Verzió | a v0.9.1 kiadás előtti állapot; a kipróbálás során talált hibák javítása a v0.9.1 része |
 | Időpont | 2026. december 3. |
 | Ki végezte | a fejlesztő (a dolgozat szerzője), egyedül |
 | Környezet | helyi gép; `pnpm build`, majd `pnpm start`; frissen migrált, `db:seed` paranccsal feltöltött adatbázis; asztali böngésző |
@@ -115,7 +114,7 @@ Az értelmezési kérdésekre a felületről kiolvasható válaszok:
 | 2 | A frissen létrehozott klienstoken titkát mutató doboz a token visszavonása után is a képernyőn maradt (B4); ugyanez a hiba az API-kulcsoknál is megvolt | javítva | `app/dashboard/tokens`, `app/dashboard/companies/[companyId]/api-keys`: a doboz csak addig látszik, amíg a token vagy kulcs aktív; regressziós teszt: `e2e/main-flow.spec.ts` (CHK-2) |
 | 3 | Szöveghibák: a szabály törlését megerősítő ablakban hiányzott egy szóköz; a vásárlási oldal fejléce a sikeres vásárlás után is cégválasztásra kért; a termékoldal „licenckulcsot” ígért, pedig a vásárlás után a licenc kulcs beírása nélkül aktív | javítva | `rules/page.tsx`, `purchase/[planId]/page.tsx` és `loading.tsx`, `products/[slug]/page.tsx` |
 | 4 | Az A3 feladat szövege nem nevezte meg a dolgozót, pedig két várakozó van | javítva | a 2. pont A3 feladata név szerint említi a dolgozót |
-| 5 | A *Munkakör* szabad szöveges mező, az értékek a HR-rendszerből angolul érkeznek (`accountant`); a mező súgója („Úgy írd, ahogy a HR-rendszer küldi.”) és a hibaüzenet nem mondja meg, hol nézhetők meg ezek az értékek | dokumentálva | továbbfejlesztési javaslat: a szabály munkaköre az ismert munkakörök listájából legyen választható |
+| 5 | A *Munkakör* szabad szöveges mező, az értékek a HR-rendszerből angolul érkeznek (`accountant`); a mező az ismert munkaköröket javaslatként felkínálja, de a súgója („Úgy írd, ahogy a HR-rendszer küldi.”) és a hibaüzenet erre nem utal | dokumentálva | továbbfejlesztési javaslat: a szabály munkaköre az ismert munkakörök legördülő listájából legyen választható |
 | 6 | A kilépett vagy munkakört váltott dolgozó idővonala nem mondja meg, ki kapta a felszabadult helyet (A4, A5) | dokumentálva | továbbfejlesztési javaslat; az adat a keret listájában és az auditnaplóban megvan |
 | 7 | Munkakörváltáskor az idővonalon szabad helyek mellett is megjelenik a „várólistára került”, majd rögtön a „helyet kapott” sor (A4) | dokumentálva | a kiosztás két lépésben történik (BR-5); továbbfejlesztési javaslat a két sor összevonása |
 | 8 | A munkakör az adatlapon nem szerkeszthető, csak az *Esemény rögzítése* gombbal módosítható (A4) | dokumentálva | szándékos: a munkakör a HR-eseményekből származik; továbbfejlesztési javaslat egy rövid magyarázat az adatlapon |
